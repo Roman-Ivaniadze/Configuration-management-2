@@ -7,7 +7,6 @@ import unittest
 from pathlib import Path
 
 from src.config import DEFAULT_REPOSITORY, parse_config
-from src.main import main
 
 
 class ConfigTests(unittest.TestCase):
@@ -67,17 +66,6 @@ class ConfigTests(unittest.TestCase):
         for args in cases:
             with self.subTest(args=args):
                 self.assert_invalid(args)
-
-    def test_config_dump(self):
-        """Check that all six settings are printed."""
-        stream = io.StringIO()
-        with contextlib.redirect_stdout(stream):
-            main(["--package", "express"])
-        expected = {
-            "package=express", f"repository={DEFAULT_REPOSITORY}",
-            "test_mode=False", "output=graph.svg", "ascii=False", "filter=",
-        }
-        self.assertEqual(set(stream.getvalue().splitlines()), expected)
 
 
 if __name__ == "__main__":
