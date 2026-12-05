@@ -74,10 +74,11 @@ class NpmTests(unittest.TestCase):
         with self.assertRaises(RegistryError):
             direct_dependencies(REPOSITORY, PACKAGE)
 
+    @patch("src.main.render_graph")
     @patch(
         "src.main.direct_dependencies", side_effect=[{"alpha": "^1.0.0"}, {}]
     )
-    def test_cli_output(self, _dependencies):
+    def test_cli_output(self, _dependencies, _render):
         """Print the root and its transitive dependency graph."""
         stream = io.StringIO()
         with contextlib.redirect_stdout(stream):
@@ -85,7 +86,7 @@ class NpmTests(unittest.TestCase):
         self.assertEqual(result, 0)
         self.assertEqual(stream.getvalue().splitlines(), [
             "Dependency graph of example (BFS):", "example: alpha",
-            "alpha: (none)",
+            "alpha: (none)", "SVG: graph.svg",
         ])
 
     @patch("src.main.direct_dependencies", side_effect=RegistryError("offline"))

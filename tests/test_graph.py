@@ -4,6 +4,7 @@ import contextlib
 import io
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from src.graph import GraphError, build_graph, load_test_graph
@@ -68,7 +69,8 @@ class GraphTests(unittest.TestCase):
         with self.assertRaises(GraphError):
             test_dependencies({"A": []}, "B")
 
-    def test_cli_cycle(self):
+    @patch("src.main.render_graph")
+    def test_cli_cycle(self, _render):
         """Run the CLI with the cyclic example and check the output."""
         stream = io.StringIO()
         with contextlib.redirect_stdout(stream):
@@ -79,7 +81,7 @@ class GraphTests(unittest.TestCase):
         self.assertEqual(result, 0)
         self.assertEqual(stream.getvalue().splitlines(), [
             "Dependency graph of A (BFS):", "A: B", "B: C",
-            "C: A, D", "D: (none)",
+            "C: A, D", "D: (none)", "SVG: graph.svg",
         ])
 
     def test_cli_missing_package(self):

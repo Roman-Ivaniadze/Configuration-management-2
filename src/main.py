@@ -8,6 +8,7 @@ from src.graph import GraphError, build_graph, load_test_graph
 from src.graph import test_dependencies
 from src.npm import RegistryError, direct_dependencies
 from src.order import loading_order
+from src.visual import VisualError, ascii_tree, render_graph
 
 
 def dependency_provider(config):
@@ -44,8 +45,13 @@ def main(argv=None):
         if config.load_order:
             print_order(graph)
         else:
-            print_graph(config.package, graph)
-    except (RegistryError, GraphError, RecursionError) as error:
+            render_graph(graph, config.output)
+            if config.ascii:
+                print(ascii_tree(config.package, graph))
+            else:
+                print_graph(config.package, graph)
+            print(f"SVG: {config.output}")
+    except (RegistryError, GraphError, VisualError, RecursionError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
     return 0
