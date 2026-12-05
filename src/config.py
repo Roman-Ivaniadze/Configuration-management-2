@@ -11,7 +11,7 @@ PACKAGE_PATTERN = r"(?:@[a-zA-Z0-9._~-]+/)?[a-zA-Z0-9._~-]+"
 
 
 def create_parser():
-    """Define all six command-line options."""
+    """Define the command-line options."""
     parser = argparse.ArgumentParser(description="npm dependency visualizer")
     parser.add_argument("--package", required=True, help="Package name")
     parser.add_argument("--repository", default=DEFAULT_REPOSITORY)
@@ -19,6 +19,7 @@ def create_parser():
     parser.add_argument("--output", default=DEFAULT_OUTPUT)
     parser.add_argument("--ascii", action="store_true")
     parser.add_argument("--filter", default="", help="Excluded name fragment")
+    parser.add_argument("--load-order", action="store_true")
     return parser
 
 

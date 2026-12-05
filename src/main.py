@@ -7,6 +7,7 @@ from src.config import parse_config
 from src.graph import GraphError, build_graph, load_test_graph
 from src.graph import test_dependencies
 from src.npm import RegistryError, direct_dependencies
+from src.order import loading_order
 
 
 def dependency_provider(config):
@@ -27,16 +28,26 @@ def print_graph(package, graph):
         print(f"{name}: {children}")
 
 
+def print_order(graph):
+    """Display a dependency-first topological order."""
+    order = loading_order(graph)
+    print("Loading order (dependencies first):")
+    print(" -> ".join(order) or "(none)")
+
+
 def main(argv=None):
     """Build and display a filtered dependency graph."""
     config = parse_config(argv)
     try:
         provider = dependency_provider(config)
         graph = build_graph(config.package, provider, config.filter)
+        if config.load_order:
+            print_order(graph)
+        else:
+            print_graph(config.package, graph)
     except (RegistryError, GraphError, RecursionError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
-    print_graph(config.package, graph)
     return 0
 
 
