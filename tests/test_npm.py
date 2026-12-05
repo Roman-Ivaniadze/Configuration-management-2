@@ -1,4 +1,4 @@
-"""Tests for npm registry access and stage-two CLI output."""
+"""Tests for npm registry access and graph CLI output."""
 
 import contextlib
 import io
@@ -74,15 +74,18 @@ class NpmTests(unittest.TestCase):
         with self.assertRaises(RegistryError):
             direct_dependencies(REPOSITORY, PACKAGE)
 
-    @patch("src.main.direct_dependencies", return_value={"alpha": "^1.0.0"})
+    @patch(
+        "src.main.direct_dependencies", side_effect=[{"alpha": "^1.0.0"}, {}]
+    )
     def test_cli_output(self, _dependencies):
-        """Print only direct dependency information at this stage."""
+        """Print the root and its transitive dependency graph."""
         stream = io.StringIO()
         with contextlib.redirect_stdout(stream):
             result = main(["--package", PACKAGE])
         self.assertEqual(result, 0)
         self.assertEqual(stream.getvalue().splitlines(), [
-            "Direct dependencies of example:", "alpha: ^1.0.0",
+            "Dependency graph of example (BFS):", "example: alpha",
+            "alpha: (none)",
         ])
 
     @patch("src.main.direct_dependencies", side_effect=RegistryError("offline"))
