@@ -48,8 +48,8 @@ def append_branch(graph, package, prefix, active, seen, lines):
     active.add(package)
     seen.add(package)
     children = graph[package]
-    for index, child in enumerate(children):
-        last = index == len(children) - 1
+    for index, child in enumerate(children, start=1):
+        last = index == len(children)
         connector = '`-- ' if last else '|-- '
         line = prefix + connector + child
         if child in active:
